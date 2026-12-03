@@ -17,7 +17,7 @@
   --color-ink-3: #1c1c1f;
   --color-ink-4: #27272b;
   --color-fog: #a3a3a8;
-  --color-fog-2: #6f6f75;
+  --color-fog-2: #8a8a90;
   --color-bone: #efede6;
   --color-bone-2: #e4e1d8;
   --color-bone-3: #d6d2c6;
@@ -358,12 +358,15 @@
     animation: var(--animate-pulse-dot);
   }
 
-  /* Rows in the index dim their siblings on hover. */
-  .dim-list:has(.dim-item:hover) .dim-item:not(:hover) {
-    opacity: 0.38;
+  /* Hovering a row dims its siblings. Applied to the row's children, because
+     the rows themselves carry Motion's inline opacity. */
+  .dim-item > * {
+    transition: opacity 0.4s var(--ease-out-expo);
   }
-  .dim-item {
-    transition: opacity 0.4s var(--ease-out-expo), background-color 0.4s var(--ease-out-expo);
+  @media (hover: hover) {
+    .dim-list:has(.dim-item:hover) .dim-item:not(:hover) > * {
+      opacity: 0.38;
+    }
   }
 
   /* Device frames */
@@ -452,5 +455,25 @@
 
   .marquee-track:hover {
     animation-play-state: paused;
+  }
+
+  /* Hero entrance in plain CSS, so it plays from the prerendered HTML
+     without waiting for JavaScript. */
+  .rise {
+    display: block;
+    animation: rise 1.05s var(--ease-out-expo) both;
+    animation-delay: var(--d, 0s);
+  }
+  .fade-up {
+    animation: fade-up 0.9s var(--ease-out-expo) both;
+    animation-delay: var(--d, 0s);
+  }
+  @keyframes rise {
+    from { transform: translate3d(0, 108%, 0); }
+    to { transform: none; }
+  }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translate3d(0, 18px, 0); }
+    to { opacity: 1; transform: none; }
   }
 }

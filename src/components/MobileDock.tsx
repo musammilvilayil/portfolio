@@ -17,11 +17,18 @@ export function MobileDock() {
 
   useMotionValueEvent(scrollY, "change", (y) => setPast(y > window.innerHeight * 0.9));
 
+  // Step aside once the contact panel or the footer is on screen.
   useEffect(() => {
-    const el = document.getElementById("contact");
-    if (!el) return;
-    const io = new IntersectionObserver(([e]) => setAtContact(e.isIntersecting), { threshold: 0.05 });
-    io.observe(el);
+    const els = [document.getElementById("contact"), document.querySelector("footer")].filter(Boolean) as Element[];
+    const visible = new Set<Element>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) e.isIntersecting ? visible.add(e.target) : visible.delete(e.target);
+        setAtContact(visible.size > 0);
+      },
+      { threshold: 0.02 },
+    );
+    els.forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, []);
 

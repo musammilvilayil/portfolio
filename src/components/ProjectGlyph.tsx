@@ -5,9 +5,32 @@ import { KIND_LABELS } from "../data/projects";
  * Typographic cover for projects without a public live site: the project's
  * own colours, its name set large, and a ruled grid like a spec sheet.
  */
-export function ProjectGlyph({ project, compact = false, className = "" }: { project: Project; compact?: boolean; className?: string }) {
+export function ProjectGlyph({
+  project,
+  compact = false,
+  tiny = false,
+  className = "",
+}: {
+  project: Project;
+  compact?: boolean;
+  /** thumbnail size: initials only */
+  tiny?: boolean;
+  className?: string;
+}) {
   const { theme } = project;
   const initials = project.name.replace(/[^A-Za-z0-9 ]/g, "").split(" ").map((w) => w[0]).join("").slice(0, 3);
+  if (tiny)
+    return (
+      <div
+        className={`grid aspect-[16/10] w-full place-items-center ${className}`}
+        style={{ background: `radial-gradient(80% 90% at 75% 20%, color-mix(in oklab, ${theme.accent} 30%, ${theme.bg}), ${theme.bg})` }}
+        aria-hidden="true"
+      >
+        <span className="display-xl text-[1.7rem]" style={{ color: theme.accent }}>
+          {initials}
+        </span>
+      </div>
+    );
   return (
     <div
       className={`relative isolate flex aspect-[16/10] w-full flex-col justify-between overflow-hidden ${compact ? "p-4" : "p-6 md:p-8"} ${className}`}

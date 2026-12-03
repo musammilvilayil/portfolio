@@ -29,7 +29,7 @@ function StatusBadge({ status }: { status: Project["status"] }) {
   );
 }
 
-function Thumb({ project, className = "" }: { project: Project; className?: string }) {
+function Thumb({ project, tiny = false, className = "" }: { project: Project; tiny?: boolean; className?: string }) {
   const shots = shotsFor(project.shot);
   if (shots)
     return (
@@ -43,7 +43,7 @@ function Thumb({ project, className = "" }: { project: Project; className?: stri
         className={`aspect-[16/10] w-full object-cover object-top ${className}`}
       />
     );
-  return <ProjectGlyph project={project} compact className={className} />;
+  return <ProjectGlyph project={project} compact tiny={tiny} className={className} />;
 }
 
 export function ProjectIndex({ onOpen }: { onOpen: (slug: string) => void }) {
@@ -155,7 +155,7 @@ export function ProjectIndex({ onOpen }: { onOpen: (slug: string) => void }) {
 
                     {/* Mobile thumbnail */}
                     <span className="block overflow-hidden rounded-lg ring-1 ring-ink/10 md:hidden">
-                      <Thumb project={p} />
+                      <Thumb project={p} tiny />
                     </span>
 
                     <span className="min-w-0">
