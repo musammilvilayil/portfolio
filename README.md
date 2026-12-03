@@ -24,7 +24,6 @@ npm run preview   # serve dist/ locally
 | Services, the four method rules, toolbox, journey, quick facts | `src/data/content.ts` |
 | Colours, fonts, buttons, device frames | `src/styles/index.css` (tokens at the top) |
 | Project screenshots | `src/assets/work/` (see below) |
-| Portrait | `src/assets/me/portrait.webp` |
 | Page title, description, social preview, JSON-LD | `index.html`, `public/og.jpg` |
 
 ### Adding a project

@@ -2,7 +2,8 @@ import { motion, useReducedMotion, useScroll, useTransform } from "motion/react"
 import { useRef } from "react";
 import { Lines, Reveal } from "../components/motion";
 import { FACTS, JOURNEY } from "../data/content";
-import portrait from "../assets/me/portrait.webp";
+import { PROFILE } from "../data/profile";
+import { useLocalTime } from "../lib/hooks";
 
 function SpinningBadge() {
   const text = "MUSAMMIL • FULL-STACK • KERALA • ";
@@ -23,34 +24,71 @@ function SpinningBadge() {
   );
 }
 
-export function About() {
-  const imgRef = useRef<HTMLDivElement>(null);
+/** Typographic profile card: the "mm." mark, where I am and whether I'm free. */
+function ProfileCard() {
+  const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: imgRef, offset: ["start end", "end start"] });
-  const imgY = useTransform(scrollYProgress, [0, 1], reduce ? ["0%", "0%"] : ["-8%", "8%"]);
+  const time = useLocalTime(PROFILE.timezone);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const markY = useTransform(scrollYProgress, [0, 1], reduce ? ["0%", "0%"] : ["12%", "-12%"]);
 
+  const rows = [
+    { k: "Based in", v: "Kollam, Kerala" },
+    { k: "Local time", v: `${time || "--:--"} IST`, right: true },
+    { k: "Coordinates", v: "8.89° N, 76.61° E" },
+    { k: "Status", v: PROFILE.availability, right: true, live: true },
+  ];
+
+  return (
+    <div
+      ref={ref}
+      className="relative flex min-h-[420px] flex-col justify-between gap-10 overflow-hidden rounded-[28px] bg-ink-2 p-6 ring-1 ring-white/[0.07] sm:aspect-[4/5] sm:min-h-0 md:p-8"
+    >
+      <div
+        aria-hidden="true"
+        className="absolute inset-0"
+        style={{
+          backgroundImage:
+            "linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px)",
+          backgroundSize: "44px 44px",
+          maskImage: "radial-gradient(ellipse at 50% 45%, #000 25%, transparent 75%)",
+        }}
+      />
+      <div aria-hidden="true" className="absolute -bottom-[30%] left-1/2 h-[70%] w-[120%] -translate-x-1/2 rounded-full bg-volt/[0.08] blur-3xl" />
+
+      <p className="label relative text-fog">{PROFILE.name}</p>
+
+      <motion.p
+        aria-hidden="true"
+        style={{ y: markY }}
+        className="display-xl relative select-none text-[clamp(7.5rem,34vw,11.5rem)] leading-[0.78] text-bone"
+      >
+        mm<span className="text-volt">.</span>
+      </motion.p>
+
+      <dl className="relative grid grid-cols-2 gap-x-4 gap-y-4 border-t border-white/10 pt-5">
+        {rows.map((r) => (
+          <div key={r.k} className={r.right ? "text-right" : ""}>
+            <dt className="label text-[0.66rem] text-fog-2">{r.k}</dt>
+            <dd className={`label mt-1.5 flex items-center gap-2 text-bone ${r.right ? "justify-end" : ""}`}>
+              {r.live && <span className="status-dot" aria-hidden="true" />}
+              <span className="tabular-nums">{r.v}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+export function About() {
   return (
     <section id="about" aria-labelledby="about-title" className="relative bg-ink section-y">
       <div className="frame">
         <div className="grid gap-14 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-20">
           <Reveal className="relative mx-auto w-full max-w-[520px] lg:mx-0">
             <SpinningBadge />
-            <div ref={imgRef} className="relative aspect-[4/5] overflow-hidden rounded-[28px] bg-ink-3">
-              <motion.img
-                src={portrait}
-                alt="Muhammad Musammil, smiling, outdoors in Kerala"
-                width={880}
-                height={1100}
-                loading="lazy"
-                decoding="async"
-                style={{ y: imgY, scale: 1.16 }}
-                className="h-full w-full object-cover"
-              />
-              <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 bg-gradient-to-t from-black/70 to-transparent p-5 pt-16">
-                <span className="label text-bone">Muhammad Musammil</span>
-                <span className="label text-bone/70">Kollam, KL</span>
-              </div>
-            </div>
+            <ProfileCard />
           </Reveal>
 
           <div className="flex flex-col justify-center">

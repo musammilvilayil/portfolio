@@ -109,7 +109,7 @@ warmth (*made*, *worlds*, *shipped*); JetBrains Mono for numbers, labels and met
 - Headings rise line by line from behind a clip, once. The hero entrance is pure CSS so it plays from
   the prerendered HTML before JavaScript loads.
 - The hero wall of screenshots rises from a 38° tilt to flat as you scroll; the rows drift sideways.
-- Device frames and the portrait use gentle scroll parallax; the footer wordmark slides up.
+- Device frames and the “mm.” mark on the about card use gentle scroll parallax; the footer wordmark slides up.
 - Wheel scrolling is smoothed with Lenis on desktop only.
 - **Reduced motion:** no smoothing, no parallax, no marquee drift, no tilt; everything is shown in
   place.
