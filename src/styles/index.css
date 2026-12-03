@@ -1,0 +1,479 @@
+@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource/instrument-serif/latin-400-italic.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
+@import "tailwindcss";
+
+/* Large screens tall enough for the stacked work panels. */
+@custom-variant tall (@media (min-width: 1024px) and (min-height: 720px));
+
+/* ---------------------------------------------------------------------------
+ * Design tokens. See DESIGN.md for the rules behind them.
+ * Ink and Bone are the two grounds; Volt is the one accent of the shell.
+ * Each project brings its own palette into its own panel.
+ * ------------------------------------------------------------------------- */
+@theme {
+  --color-ink: #0b0b0c;
+  --color-ink-2: #131315;
+  --color-ink-3: #1c1c1f;
+  --color-ink-4: #27272b;
+  --color-fog: #a3a3a8;
+  --color-fog-2: #8a8a90;
+  --color-bone: #efede6;
+  --color-bone-2: #e4e1d8;
+  --color-bone-3: #d6d2c6;
+  --color-stone: #57564f;
+  --color-volt: #d4ff3a;
+  --color-volt-2: #c2f01f;
+
+  --font-sans: "Archivo Variable", "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+
+  --animate-marquee: marquee var(--marquee-duration, 40s) linear infinite;
+  --animate-marquee-y: marquee-y var(--marquee-duration, 60s) linear infinite;
+  --animate-pulse-dot: pulse-dot 2.2s var(--ease-out-quart) infinite;
+
+  @keyframes marquee {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(-50%, 0, 0); }
+  }
+  @keyframes marquee-y {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(0, -50%, 0); }
+  }
+  @keyframes pulse-dot {
+    0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-volt) 70%, transparent); }
+    70%, 100% { box-shadow: 0 0 0 10px transparent; }
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Base
+ * ------------------------------------------------------------------------- */
+@layer base {
+  :root {
+    color-scheme: dark;
+    --gutter: clamp(20px, 4.2vw, 64px);
+    --max: 1440px;
+    --header-h: 72px;
+    --section: clamp(96px, 12vw, 176px);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    background: var(--color-ink);
+    scroll-behavior: smooth;
+    scroll-padding-top: var(--header-h);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+  .lenis.lenis-stopped {
+    overflow: clip;
+  }
+
+  body {
+    min-height: 100dvh;
+    background: var(--color-ink);
+    color: var(--color-bone);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background: var(--color-volt);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-volt);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  .on-bone :focus-visible {
+    outline-color: var(--color-ink);
+  }
+
+  img {
+    display: block;
+    max-width: 100%;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Layout & type utilities
+ * ------------------------------------------------------------------------- */
+@utility frame {
+  width: 100%;
+  max-width: calc(var(--max) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+@utility section-y {
+  padding-block: var(--section);
+}
+
+/* Wide, heavy display lettering. */
+@utility display {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-stretch: 112%;
+  letter-spacing: -0.035em;
+  line-height: 0.92;
+  text-wrap: balance;
+}
+
+@utility display-xl {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-stretch: 118%;
+  letter-spacing: -0.045em;
+  line-height: 0.86;
+}
+
+/* The soft, human voice: Instrument Serif italic on a single word or phrase. */
+@utility serif {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-stretch: 100%;
+  letter-spacing: -0.01em;
+}
+
+/* Index numbers, metadata and small labels. */
+@utility label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Film grain over dark grounds, kept very low. */
+@utility grain {
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.06;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Components
+ * ------------------------------------------------------------------------- */
+@layer components {
+  .skip-link {
+    position: fixed;
+    left: 16px;
+    top: 12px;
+    z-index: 100;
+    transform: translateY(-160%);
+    background: var(--color-volt);
+    color: var(--color-ink);
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-weight: 700;
+    transition: transform 0.25s var(--ease-out-expo);
+  }
+  .skip-link:focus-visible {
+    transform: translateY(0);
+  }
+
+  /* Pill button with an arrow disc. */
+  .btn {
+    --btn-bg: var(--color-volt);
+    --btn-fg: var(--color-ink);
+    --disc-bg: var(--color-ink);
+    --disc-fg: var(--color-volt);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 52px;
+    padding: 6px 6px 6px 24px;
+    border-radius: 999px;
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+    font-weight: 650;
+    font-size: 0.98rem;
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+    isolation: isolate;
+    overflow: hidden;
+    transition: color 0.35s var(--ease-out-expo), background-color 0.35s var(--ease-out-expo);
+  }
+  .btn__disc {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border-radius: 999px;
+    background: var(--disc-bg);
+    color: var(--disc-fg);
+    transition: transform 0.45s var(--ease-out-expo);
+  }
+  .btn__disc svg {
+    transition: transform 0.45s var(--ease-out-expo);
+  }
+  .btn:hover .btn__disc svg {
+    transform: rotate(-45deg);
+  }
+  .btn--down:hover .btn__disc svg {
+    transform: translateY(2px);
+  }
+  .btn--ghost {
+    --btn-bg: transparent;
+    --btn-fg: var(--color-bone);
+    --disc-bg: var(--color-bone);
+    --disc-fg: var(--color-ink);
+    box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--color-bone) 28%, transparent);
+  }
+  .btn--ghost:hover {
+    box-shadow: inset 0 0 0 1.5px var(--color-bone);
+  }
+  .btn--ink {
+    --btn-bg: var(--color-ink);
+    --btn-fg: var(--color-bone);
+    --disc-bg: var(--color-volt);
+    --disc-fg: var(--color-ink);
+  }
+  .btn--ghost-ink {
+    --btn-bg: transparent;
+    --btn-fg: var(--color-ink);
+    --disc-bg: var(--color-ink);
+    --disc-fg: var(--color-bone);
+    box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--color-ink) 30%, transparent);
+  }
+  .btn--ghost-ink:hover {
+    box-shadow: inset 0 0 0 1.5px var(--color-ink);
+  }
+  .btn--sm {
+    min-height: 44px;
+    padding: 4px 4px 4px 18px;
+    gap: 10px;
+    font-size: 0.9rem;
+  }
+  .btn--sm .btn__disc {
+    width: 36px;
+    height: 36px;
+  }
+
+  /* Underline link that sweeps in on hover. */
+  .ulink {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    font-weight: 600;
+  }
+  .ulink::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 8px;
+    height: 1.5px;
+    background: currentColor;
+    transform: scaleX(0.35);
+    transform-origin: left;
+    opacity: 0.5;
+    transition: transform 0.5s var(--ease-out-expo), opacity 0.3s;
+  }
+  .ulink:hover::after {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  .ulink svg {
+    transition: transform 0.4s var(--ease-out-expo);
+  }
+  .ulink:hover svg {
+    transform: translate(2px, -2px);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    height: 30px;
+    padding-inline: 12px;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    box-shadow: inset 0 0 0 1px currentColor;
+  }
+
+  .status-dot {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    flex: none;
+    border-radius: 999px;
+    background: var(--color-volt);
+    animation: var(--animate-pulse-dot);
+  }
+
+  /* Hovering a row dims its siblings. Applied to the row's children, because
+     the rows themselves carry Motion's inline opacity. */
+  .dim-item > * {
+    transition: opacity 0.4s var(--ease-out-expo);
+  }
+  @media (hover: hover) {
+    .dim-list:has(.dim-item:hover) .dim-item:not(:hover) > * {
+      opacity: 0.38;
+    }
+  }
+
+  /* Device frames */
+  .browser {
+    border-radius: 14px;
+    overflow: hidden;
+    background: #111;
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.08),
+      0 30px 80px -20px rgb(0 0 0 / 0.55),
+      0 12px 24px -12px rgb(0 0 0 / 0.4);
+  }
+  .browser__bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 32px;
+    padding-inline: 12px;
+    background: #1a1a1c;
+    border-bottom: 1px solid rgb(255 255 255 / 0.06);
+  }
+  .browser__dots {
+    display: flex;
+    gap: 6px;
+  }
+  .browser__dots i {
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    background: #3a3a3e;
+  }
+  .browser__url {
+    flex: 1;
+    max-width: 320px;
+    margin-inline: auto;
+    height: 20px;
+    border-radius: 6px;
+    background: #262629;
+    color: #9a9aa0;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    line-height: 20px;
+    text-align: center;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    padding-inline: 8px;
+  }
+  .phone {
+    position: relative;
+    border-radius: 34px;
+    padding: 7px;
+    background: #0c0c0d;
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.14),
+      inset 0 0 0 1px rgb(255 255 255 / 0.06),
+      0 40px 80px -24px rgb(0 0 0 / 0.65);
+  }
+  .phone__screen {
+    position: relative;
+    border-radius: 27px;
+    overflow: hidden;
+    aspect-ratio: 390 / 844;
+    background: #111;
+  }
+  .phone__screen::before {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    top: 8px;
+    left: 50%;
+    width: 30%;
+    height: 18px;
+    transform: translateX(-50%);
+    border-radius: 999px;
+    background: #050505;
+  }
+
+  /* Marquee masks */
+  .fade-x {
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  .fade-y {
+    mask-image: linear-gradient(180deg, transparent, #000 14%, #000 82%, transparent);
+  }
+
+  .marquee-track:hover {
+    animation-play-state: paused;
+  }
+
+  /* Hero entrance in plain CSS, so it plays from the prerendered HTML
+     without waiting for JavaScript. */
+  .rise {
+    display: block;
+    animation: rise 1.05s var(--ease-out-expo) both;
+    animation-delay: var(--d, 0s);
+  }
+  .fade-up {
+    animation: fade-up 0.9s var(--ease-out-expo) both;
+    animation-delay: var(--d, 0s);
+  }
+  @keyframes rise {
+    from { transform: translate3d(0, 108%, 0); }
+    to { transform: none; }
+  }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translate3d(0, 18px, 0); }
+    to { opacity: 1; transform: none; }
+  }
+}
