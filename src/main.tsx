@@ -1,16 +1,18 @@
 import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
+import { createRoot, hydrateRoot } from "react-dom/client";
 import App from "./App";
-import "./styles.css";
+import "./styles/index.css";
 
-const root = document.getElementById("root");
-
-if (!root) {
-  throw new Error("Root element was not found");
-}
-
-createRoot(root).render(
+const root = document.getElementById("root")!;
+const app = (
   <StrictMode>
     <App />
-  </StrictMode>,
+  </StrictMode>
 );
+
+// The production build ships prerendered HTML; hydrate it when present.
+if (root.hasChildNodes()) {
+  hydrateRoot(root, app);
+} else {
+  createRoot(root).render(app);
+}

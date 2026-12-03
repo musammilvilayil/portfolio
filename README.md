@@ -1,29 +1,12 @@
 # Muhammad Musammil — Portfolio
 
-A production-safe static portfolio built with React, TypeScript and Vite.
-
-## Local development
+Personal portfolio, rebuilt from scratch: React 19, TypeScript, Vite, Tailwind CSS v4, Motion and Lenis.
 
 ```bash
 npm install
-npm run dev
+npm run dev      # http://localhost:5173
+npm run build    # type-check + production build into dist/
+npm run preview
 ```
 
-## Production check
-
-```bash
-npm run check
-npm run build
-```
-
-The production output is generated in `dist/`.
-
-## Static hosting
-
-Use a static-site service such as Render Static Site, Vercel or Netlify.
-
-- Build command: `npm install --no-audit --no-fund && npm run build`
-- Publish directory: `dist`
-- Start command: none
-
-This project intentionally has no SSR server, Nitro runtime, database requirement or CI/CD hosting configuration.
+Static output in `dist/` — deploy to Vercel, Netlify or Render Static Site (build command `npm run build`, publish `dist`).
